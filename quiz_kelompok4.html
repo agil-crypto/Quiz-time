@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SELAMAT DATANG DI QUIZ KELOMPOK 4</title>
+  <style>
+    :root{
+      --blue-1:#071428;
+      --blue-2:#0b2b49;
+      --accent:#1fa2ff;
+      --glass: rgba(255,255,255,0.06);
+      --card: rgba(255,255,255,0.04);
+      --muted: rgba(255,255,255,0.7);
+      --success: #7CFC00;
+      --danger: #FF6B6B;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at 10% 10%, var(--blue-2), var(--blue-1));
+      color: #eef6ff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .wrap{
+      width:100%;
+      max-width:900px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;
+      padding:20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    header.top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:12px;
+    }
+    header.top h1{
+      margin:0;
+      font-size:20px;
+      letter-spacing:0.6px;
+    }
+    .music-btn{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.08);
+      color:#fff;
+      padding:8px 12px;
+      border-radius:22px;
+      cursor:pointer;
+      font-weight:600;
+      backdrop-filter: blur(4px);
+    }
+    .music-btn:hover{transform:translateY(-2px);transition:.15s}
+    .intro{
+      text-align:center;
+      padding:14px;
+      background:var(--card);
+      border-radius:10px;
+      margin-bottom:18px;
+    }
+    .form-row{display:flex;gap:12px;margin-bottom:12px}
+    .form-row .col{flex:1}
+    input[type="text"], textarea{
+      width:100%;
+      padding:10px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,0.04);
+      background: rgba(255,255,255,0.02);
+      color:#e6f7ff;
+      outline:none;
+      font-size:14px;
+    }
+    textarea{min-height:80px;resize:vertical}
+    .btn{
+      display:inline-block;
+      background:var(--accent);
+      border:none;
+      color:#042033;
+      font-weight:700;
+      padding:10px 16px;
+      border-radius:10px;
+      cursor:pointer;
+    }
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    /* quiz area */
+    #quiz-area{margin-top:12px}
+    .slide{
+      display:none;
+      animation:fadeSlide .28s ease;
+    }
+    .slide.active{display:block}
+    @keyframes fadeSlide{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+    .qcard{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:18px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)
+    }
+    .qtitle{font-weight:700;margin-bottom:10px;font-size:16px}
+    .navs{display:flex;justify-content:space-between;margin-top:12px}
+    .small-muted{color:var(--muted);font-size:13px}
+    .progress{
+      height:8px;background:rgba(255,255,255,0.03);border-radius:8px;overflow:hidden;margin:10px 0;
+    }
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent), #0ea5ff);width:0%}
+    /* result */
+    .result-body{display:flex;gap:14px;flex-direction:column}
+    .rekap{background:var(--glass);padding:12px;border-radius:10px}
+    .jawaban-correct{color:var(--success);font-weight:700}
+    .jawaban-wrong{color:var(--danger);font-weight:700}
+    .txtarea{width:100%;min-height:90px;border-radius:8px;padding:8px;border:1px solid rgba(255,255,255,0.03);background:rgba(0,0,0,0.18);color:#fff}
+    footer.note{margin-top:12px;font-size:13px;color:var(--muted)}
+    /* responsive */
+    @media(max-width:600px){
+      .form-row{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="application" aria-label="Quiz Kelompok 4">
+      <header class="top">
+        <h1>SELAMAT DATANG DI QUIZ KELOMPOK 4</h1>
+        <div>
+          <button id="musicToggle" class="music-btn" type="button">nih musik</button>
+        </div>
+      </header>
+
+      <!-- INTRO / FORM -->
+      <section id="intro-section" class="intro">
+        <p class="small-muted">Silakan isi data kelompok kalian dengan lengkap. Setelah tekan <b>Mulai Kuis</b>, jangan keluar sebelum submit (kecuali darurat).</p>
+        <div style="margin-top:12px">
+          <div class="form-row">
+            <div class="col"><input id="groupName" type="text" placeholder="Nama Kelompok (contoh: Kelompok 4)"></div>
+            <div class="col"><input id="groupClass" type="text" placeholder="Kelas"></div>
+          </div>
+          <textarea id="groupMembers" placeholder="Nama Anggota (pisahkan dengan koma)"></textarea>
+          <div style="margin-top:10px;text-align:center">
+            <button id="startBtn" class="btn">Mulai Kuis</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUIZ AREA -->
+      <section id="quiz-area" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="small-muted" id="labelGroup"></div>
+          <div class="small-muted" id="qCounter"></div>
+        </div>
+
+        <div class="progress" aria-hidden="true"><i id="progressBar" style="width:0%"></i></div>
+
+        <!-- slides container -->
+        <div id="slides-container" style="margin-top:8px">
+          <!-- slides inserted by JS -->
+        </div>
+
+        <div class="navs">
+          <div>
+            <button id="prevBtn" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)">Kembali</button>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button id="nextBtn" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)">Lanjut</button>
+            <button id="toConfirmBtn" class="btn" style="display:none">Selesai → Konfirmasi</button>
+          </div>
+        </div>
+
+        <footer class="note">Setiap soal esai wajib diisi. 1 soal benar = 10 poin. Setelah tekan "Selesai → Konfirmasi" kalian harus konfirmasi keyakinan sebelum submit.</footer>
+      </section>
+
+      <!-- CONFIRM -->
+      <section id="confirm-section" class="card" style="display:none;margin-top:12px">
+        <h3 style="margin:0 0 8px 0">Konfirmasi Sebelum Submit</h3>
+        <p class="small-muted">Periksa kembali jawaban kalian. Apakah kalian yakin ingin mengumpulkan semua jawaban?</p>
+        <label style="display:flex;align-items:center;gap:10px;margin-top:6px">
+          <input id="confirmCheck" type="checkbox"> <span class="small-muted">Ya, kami yakin semua jawaban sudah final.</span>
+        </label>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button id="backToQuiz" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)">Kembali ke Soal</button>
+          <button id="submitBtn" class="btn" disabled>Submit Semua Jawaban</button>
+        </div>
+      </section>
+
+      <!-- RESULT -->
+      <section id="result-section" style="display:none;margin-top:12px">
+        <h2>Hasil & Rekap</h2>
+        <div class="result-body">
+          <div class="rekap">
+            <p id="scoreText" style="margin:0;font-weight:800;font-size:18px"></p>
+            <p id="finalMsg" class="small-muted" style="margin-top:6px"></p>
+          </div>
+          <div id="detailAnswers" style="margin-top:8px"></div>
+
+          <div style="margin-top:10px">
+            <h4>Kritik & Saran (penilaian guru/dosen):</h4>
+            <textarea id="kritikSaran" class="txtarea" placeholder="Tuliskan komentar / catatan..."></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Audio -->
+  <audio id="bgAudio" preload="auto">
+    <source src="music.mp3" type="audio/mpeg">
+    <!-- letakkan file music.mp3 di folder yg sama -->
+  </audio>
+
+  <script>
+    // ====== PERTANYAAN & KEYWORDS (untuk penilaian sederhana) ======
+    const questions = [
+      {
+        q: "1. Sebutkan jenis-jenis bank di Indonesia berdasarkan fungsinya.",
+        keys: ["sentral","umum","perkreditan","bpr","syariah","pembangunan","bank pembangunan","bank umum","bank sentral"]
+      },
+      {
+        q: "2. Apa yang dimaksud leasing?",
+        keys: ["sewa guna","sewa","pembiayaan","leasing","sewa guna usaha","kontrak sewa"]
+      },
+      {
+        q: "3. Menurut Manuel Castells, apa yang dimaksud dengan masyarakat jaringan?",
+        keys: ["masyarakat jaringan","network society","jaringan","network","relasi berbasis jaringan","informasi"]
+      },
+      {
+        q: "4. Dalam pandangan Castells, perluasan Internet pada pertengahan 1990-an disebabkan oleh tiga faktor utama yaitu...",
+        // require at least 2 dari keywords to mark as correct
+        keys: ["infrastruktur","telekomunikasi","komunikasi","komputer","standar","komersialisasi","jaringan komputer","teknologi informasi","protokol"]
+      },
+      {
+        q: "5. Sebutkan kelemahan-kelemahan sistem barter.",
+        keys: ["cocok","double coincidence","ketidakpraktisan","tidak efisien","pembagian nilai","divisibility","kesulitan","nilai tidak stabil"]
+      },
+      {
+        q: "6. Apa manfaat e-commerce dan jelaskan kelemahannya.",
+        keys: {benefit:["akses","global","praktis","efisien","hemat biaya","cepat","jangkau"], weakness:["keamanan","penipuan","privasi","koneksi","kepercayaan","fraud","data breach"]}
+      },
+      {
+        q: "7. Apa komponen yang membentuk suatu sistem pembayaran?",
+        keys: ["instrumen","infrastruktur","lembaga","regulasi","clearing","bank","payment","perantara"]
+      },
+      {
+        q: "8. Apa tuntutan setiap masyarakat mengenai interaksi digital?",
+        keys: ["akses","konektivitas","keamanan","privasi","literasi","akses internet","infrastruktur"]
+      },
+      {
+        q: "9. Mengapa masyarakat jaringan tidak bisa lepas dari media sosial, jelaskan.",
+        keys: ["jejaring","komunikasi","platform","partisipasi","informasi","hubungan sosial","interaksi"]
+      },
+      {
+        q: "10. Sebutkan gerakan literasi nasional.",
+        keys: ["pujangga","angkatan","pujangga baru","angkatan 45","balai pustaka","angkatan-45","angkatan'45"]
+      }
+    ];
+
+    // ====== STATE ======
+    let state = {
+      current:0,
+      answers: Array(questions.length).fill(""),
+      musicRequested:false,
+      started:false
+    };
+
+    // element refs
+    const musicToggle = document.getElementById('musicToggle');
+    const bgAudio = document.getElementById('bgAudio');
+    const startBtn = document.getElementById('startBtn');
+    const introSection = document.getElementById('intro-section');
+    const quizArea = document.getElementById('quiz-area');
+    const slidesContainer = document.getElementById('slides-container');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const toConfirmBtn = document.getElementById('toConfirmBtn');
+    const qCounter = document.getElementById('qCounter');
+    const progressBar = document.getElementById('progressBar');
+    const labelGroup = document.getElementById('labelGroup');
+
+    const confirmSection = document.getElementById('confirm-section');
+    const confirmCheck = document.getElementById('confirmCheck');
+    const submitBtn = document.getElementById('submitBtn');
+    const backToQuiz = document.getElementById('backToQuiz');
+
+    const resultSection = document.getElementById('result-section');
+    const scoreText = document.getElementById('scoreText');
+    const finalMsg = document.getElementById('finalMsg');
+    const detailAnswers = document.getElementById('detailAnswers');
+    const kritikSaran = document.getElementById('kritikSaran');
+
+    // ====== UTILITY ======
+    function sanitize(text){ return (text||"").toString().trim(); }
+    function lower(text){ return sanitize(text).toLowerCase(); }
+    function containsAny(text, arr){
+      if(!text) return false;
+      const t = lower(text);
+      return arr.some(k => t.includes(k.toLowerCase()));
+    }
+
+    // special checker for q4 (need >=2 matches) and q6 (need 1 benefit & 1 weakness)
+    function checkAnswer(index, userText){
+      const q = questions[index];
+      const t = lower(userText);
+      if(index === 3){ // q4: need at least 2 matched keywords
+        let found = 0;
+        q.keys.forEach(k => { if(t.includes(k.toLowerCase())) found++; });
+        return found >= 2;
+      }
+      if(index === 5){ // q6: need at least one benefit and one weakness
+        const benefits = q.keys.benefit || [];
+        const weaknesses = q.keys.weakness || [];
+        const hasB = benefits.some(k => t.includes(k.toLowerCase()));
+        const hasW = weaknesses.some(k => t.includes(k.toLowerCase()));
+        return hasB && hasW;
+      }
+      // default: any keyword presence
+      return containsAny(t, Array.isArray(q.keys) ? q.keys : (q.keys || []));
+    }
+
+    // ====== RENDER SLIDES ======
+    function renderSlides(){
+      slidesContainer.innerHTML = "";
+      questions.forEach((item, idx) => {
+        const s = document.createElement('div');
+        s.className = "slide";
+        s.id = "slide-"+idx;
+        s.innerHTML = `
+          <div class="qcard">
+            <div class="qtitle">${item.q}</div>
+            <div>
+              <textarea id="ans-${idx}" placeholder="Tuliskan jawaban kelompok di sini...">${state.answers[idx]||""}</textarea>
+            </div>
+            <div style="margin-top:10px" class="small-muted">Soal ke ${idx+1} dari ${questions.length}</div>
+          </div>
+        `;
+        slidesContainer.appendChild(s);
+      });
+      updateUI();
+    }
+
+    // ====== NAV & UI ======
+    function updateUI(){
+      // show current slide
+      document.querySelectorAll(".slide").forEach((el,i)=>{
+        el.classList.toggle("active", i === state.current);
+      });
+      // labels
+      qCounter.textContent = `Soal ${state.current+1} / ${questions.length}`;
+      // progress
+      const pct = Math.round(((state.current)/ (questions.length)) * 100);
+      progressBar.style.width = pct + "%";
+      // prev disabled?
+      prevBtn.disabled = state.current === 0;
+      // next logic: if last slide, show finish button
+      if(state.current === questions.length - 1){
+        nextBtn.style.display = "none";
+        toConfirmBtn.style.display = "inline-block";
+      } else {
+        nextBtn.style.display = "inline-block";
+        toConfirmBtn.style.display = "none";
+      }
+      // update group label
+      const g = document.getElementById('groupName').value.trim();
+      labelGroup.textContent = g ? `Kelompok: ${g}` : "";
+    }
+
+    // ====== BASIC PROTECTION ======
+    function engageProtection(){
+      window.onbeforeunload = function(){ return "Kamu belum submit kuis — yakin mau tinggalkan?"; };
+      // block right-click
+      document.addEventListener('contextmenu', e => e.preventDefault());
+      // block F5, Ctrl+R
+      document.addEventListener('keydown', function(e){
+        if(e.key === 'F5' || ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='r')) {
+          e.preventDefault();
+        }
+      });
+    }
+    function disengageProtection(){
+      window.onbeforeunload = null;
+      document.oncontextmenu = null;
+    }
+
+    // ====== HANDLERS ======
+    musicToggle.addEventListener('click', ()=>{
+      // toggle requested; if clicked prior to start, mark requested true and show visual change
+      state.musicRequested = !state.musicRequested;
+      musicToggle.style.background = state.musicRequested ? "rgba(255,255,255,0.08)" : "transparent";
+      musicToggle.style.borderColor = state.musicRequested ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.06)";
+      musicToggle.textContent = "nih musik";
+      // if already started and requested, toggle actual playback
+      if(state.started){
+        if(bgAudio.paused && state.musicRequested){ bgAudio.play().catch(()=>{}); }
+        else if(!bgAudio.paused && !state.musicRequested){ bgAudio.pause(); }
+      }
+    });
+
+    startBtn.addEventListener('click', ()=>{
+      const gName = document.getElementById('groupName').value.trim();
+      const gClass = document.getElementById('groupClass').value.trim();
+      const gMembers = document.getElementById('groupMembers').value.trim();
+      if(!gName || !gClass || !gMembers){
+        alert("Isi data kelompok lengkap dulu: Nama Kelompok, Kelas, Anggota.");
+        return;
+      }
+      // start music if requested
+      if(state.musicRequested){
+        bgAudio.play().catch(()=>{ console.log("Autoplay diblokir, coba klik tombol 'nih musik' sekali lagi"); });
+      }
+      // show quiz area
+      introSection.style.display = "none";
+      quizArea.style.display = "block";
+      // set label header
+      document.getElementById('labelGroup').textContent = `Kelompok: ${gName} — Kelas: ${gClass}`;
+      // render slides lazily
+      renderSlides();
+      state.started = true;
+      engageProtection();
+      // attempt fullscreen
+      try{ document.documentElement.requestFullscreen?.(); }catch(e){}
+    });
+
+    prevBtn.addEventListener('click', ()=>{
+      // save current answer
+      saveCurrentAnswer();
+      if(state.current>0) state.current--;
+      updateUI();
+      scrollTopCard();
+    });
+
+    nextBtn.addEventListener('click', ()=>{
+      // validate current answer not empty
+      const ok = validateCurrentAnswer();
+      if(!ok) return;
+      saveCurrentAnswer();
+      if(state.current < questions.length -1) state.current++;
+      updateUI();
+      scrollTopCard();
+    });
+
+    toConfirmBtn.addEventListener('click', ()=>{
+      // validate last
+      if(!validateCurrentAnswer()) return;
+      saveCurrentAnswer();
+      // show confirmation panel
+      quizArea.style.display = "none";
+      confirmSection.style.display = "block";
+      // show summary small
+      updateProgressBarComplete();
+    });
+
+    backToQuiz.addEventListener('click', ()=>{
+      confirmSection.style.display = "none";
+      quizArea.style.display = "block";
+    });
+
+    confirmCheck.addEventListener('change', ()=>{
+      submitBtn.disabled = !confirmCheck.checked;
+    });
+
+    submitBtn.addEventListener('click', ()=>{
+      // final save
+      saveCurrentAnswer();
+      // compute score & show result
+      computeAndShowResult();
+      // cleanup
+      disengageProtection();
+      try{ document.exitFullscreen?.(); }catch(e){}
+      // pause music
+      try{ bgAudio.pause(); }catch(e){}
+    });
+
+    // helpers
+    function saveCurrentAnswer(){
+      const ta = document.getElementById(`ans-${state.current}`);
+      if(ta) state.answers[state.current] = ta.value;
+    }
+    function validateCurrentAnswer(){
+      const ta = document.getElementById(`ans-${state.current}`);
+      if(!ta) return true;
+      if(ta.value.trim().length === 0){
+        alert("Jawaban wajib diisi sebelum lanjut (jangan dikosongkan).");
+        ta.focus();
+        return false;
+      }
+      return true;
+    }
+    function scrollTopCard(){ window.scrollTo({top:0,behavior:'smooth'}); }
+
+    function updateProgressBarComplete(){
+      progressBar.style.width = "100%";
+      qCounter.textContent = `Siap Submit (${questions.length}/${questions.length})`;
+    }
+
+    // score computation & rekap
+    function computeAndShowResult(){
+      // compute correctness boolean per Q
+      const results = [];
+      let score = 0;
+      state.answers.forEach((ans, idx) => {
+        const userAnswer = sanitize(ans);
+        const ok = checkAnswer(idx, userAnswer);
+        if(ok) score += 10;
+        results.push({index:idx, soal:questions[idx].q, userAnswer, correct:ok});
+      });
+
+      const total = questions.length * 10;
+      const percent = Math.round((score/total) * 1000)/10;
+
+      // set messages
+      let message = "";
+      if(percent >= 80){
+        message = `Hebat! Kelompok kalian dapat ${percent}% — kerja rapi dan terstruktur. Tetap jagain kerjasama dan dokumentasi.`;
+      } else {
+        message = `Nilai ${percent}%? Wah, tampaknya kalian lebih jago ngobrol daripada menggarap soal. Tapi bukan akhir dunia; belajarlah, atau setidaknya pura-pura sibuk lebih cerdas.`;
+      }
+
+      // assemble detail HTML
+      let html = results.map(r => {
+        const styleCls = r.correct ? 'jawaban-correct' : 'jawaban-wrong';
+        // show "kunci" keywords as hint
+        const k = Array.isArray(questions[r.index].keys) ? questions[r.index].keys.slice(0,5).join(', ') 
+                  : (typeof questions[r.index].keys === 'object' ? Object.keys(questions[r.index].keys).join(', ') : '');
+        return `
+          <div class="rekap" style="margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><strong>${r.index+1}.</strong> ${questions[r.index].q}</div>
+              <div class="${styleCls}">${r.correct ? '✔️ Benar' : '❌ Salah'}</div>
+            </div>
+            <div style="margin-top:8px">
+              <div><small class="small-muted">Jawaban kelompok:</small>
+                <div style="margin-top:6px"><em>${escapeHtml(r.userAnswer || '(kosong)')}</em></div>
+              </div>
+              <div style="margin-top:8px"><small class="small-muted">Indikator kunci (contoh kata kunci yang dicari):</small>
+                <div style="margin-top:6px;color:var(--muted)">${escapeHtml(k)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // render result
+      resultSection.style.display = "block";
+      confirmSection.style.display = "none";
+      scoreText.textContent = `Skor: ${score} / ${total} (${percent}%)`;
+      finalMsg.textContent = message;
+      detailAnswers.innerHTML = html;
+
+      // hide quiz area + intro
+      introSection.style.display = "none";
+      quizArea.style.display = "none";
+      // set fokus kritik
+      kritikSaran.value = "";
+      // scroll to top
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    // small helper to escape HTML
+    function escapeHtml(unsafe) {
+      return unsafe
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'",'&#039;');
+    }
+
+    // initial render
+    renderSlides();
+
+    // Prevent accidental form submit / enter behavior
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' && (e.target && e.target.tagName !== 'TEXTAREA')){
+        e.preventDefault();
+      }
+    });
+
+    // accessibility: ensure page shows first slide initial
+    updateUI();
+
+    // End of script
+  </script>
+</body>
+</html>
